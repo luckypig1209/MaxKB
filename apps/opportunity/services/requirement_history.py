@@ -6,7 +6,7 @@ from django.db import transaction
 from django.db.models import QuerySet
 
 from opportunity.models import OpportunityAnalysis, RequirementProfileSource, RequirementProfileVersion
-from opportunity.serializers.common import model_time
+from opportunity.time_utils import model_time
 
 
 def save_requirement_profile_version(

@@ -37,7 +37,7 @@ from opportunity.services.progress import (
     requirement_text_metrics,
     start_new_attempt,
 )
-from opportunity.serializers.common import model_time
+from opportunity.time_utils import model_time
 from opportunity.services.prompts import MATCH_PROMPT_VERSION, REQUIREMENT_PROMPT_VERSION
 from opportunity.services.report import create_report_snapshot, record_audit, record_feedback
 from opportunity.services.requirement_history import save_requirement_profile_version

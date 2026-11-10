@@ -8,7 +8,7 @@ from django.db.models import Max, QuerySet
 from django.utils import timezone
 
 from opportunity.models import OpportunityAuditLog, OpportunityFeedback, OpportunityReport
-from opportunity.serializers.common import model_time
+from opportunity.time_utils import model_time
 
 
 def record_audit(analysis, action, operator_user_id, detail=None):

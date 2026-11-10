@@ -1,4 +1,8 @@
 from datetime import datetime, timedelta, timezone as datetime_timezone
+import os
+from pathlib import Path
+import subprocess
+import sys
 
 from django.test import SimpleTestCase, override_settings
 from django.utils import timezone
@@ -9,6 +13,20 @@ from opportunity.services.progress import ProgressTracker, _parse_started_at
 
 @override_settings(TIME_ZONE='Asia/Shanghai', USE_TZ=True)
 class OpportunityTimezoneTests(SimpleTestCase):
+    def test_analysis_service_can_load_first_in_a_fresh_worker_process(self):
+        root = Path(__file__).resolve().parents[3]
+        env = os.environ.copy()
+        env['PYTHONPATH'] = str(root / 'apps')
+        code = (
+            "import os; os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'maxkb.settings'); "
+            "import django; django.setup(); "
+            "from opportunity.services.analysis import run_analysis; "
+            "from opportunity.serializers.common import model_time"
+        )
+        result = subprocess.run([sys.executable, '-c', code], cwd=root, env=env,
+                                capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_utc_time_serializes_with_shanghai_offset(self):
         value = datetime(2026, 10, 12, 8, 0, tzinfo=datetime_timezone.utc)
         self.assertEqual(model_time(value), '2026-10-12T16:00:00+08:00')

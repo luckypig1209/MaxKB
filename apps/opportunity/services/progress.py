@@ -83,7 +83,7 @@ def _isoformat(value):
     if value is None:
         return None
     if hasattr(value, 'isoformat'):
-        from opportunity.serializers.common import model_time
+        from opportunity.time_utils import model_time
 
         return model_time(value)
     return str(value)

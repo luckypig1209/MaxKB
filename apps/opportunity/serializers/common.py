@@ -7,21 +7,12 @@
     @desc: 序列化公共方法
 """
 from django.db.models import QuerySet
-from django.utils import timezone
 
 from common.exception.app_exception import AppApiException
 from knowledge.models import Document, Knowledge
 from models_provider.models import Model
 from opportunity.models import CaseProfile, DepartmentProfile, DepartmentStatus, ProductProfile, ProductStatus
-
-
-def model_time(value):
-    """Serialize a stored UTC time as ISO 8601 in the business timezone."""
-    if not value:
-        return None
-    if timezone.is_naive(value):
-        value = timezone.make_aware(value, timezone.get_default_timezone())
-    return timezone.localtime(value, timezone.get_default_timezone()).isoformat()
+from opportunity.time_utils import model_time
 
 
 def require_model(workspace_id, model_id, model_type=None):

@@ -12,7 +12,7 @@ from opportunity.models import (
     OpportunityRecord,
     OpportunityReport,
 )
-from opportunity.serializers.common import model_time
+from opportunity.time_utils import model_time
 from opportunity.services.report import record_audit
 
 FOLLOW_UP_TRANSITIONS = {
