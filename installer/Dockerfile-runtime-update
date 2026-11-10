@@ -1,0 +1,23 @@
+# Reuse a validated native amd64 runtime only when dependencies have not changed.
+# prepare-runtime-update.py checks that contract before preparing this context.
+ARG BIA_BASE_IMAGE
+FROM ${BIA_BASE_IMAGE}
+ARG BIA_REVISION
+ARG BIA_BASE_IMAGE_ID
+ARG BIA_VERSION
+LABEL org.opencontainers.image.revision="${BIA_REVISION}" \
+      org.opencontainers.image.version="${BIA_VERSION}" \
+      com.bia.base.image.id="${BIA_BASE_IMAGE_ID}"
+ENV MAXKB_VERSION="${BIA_VERSION} (commit: ${BIA_REVISION})" \
+    MAXKB_TIME_ZONE=Asia/Shanghai TZ=Asia/Shanghai
+WORKDIR /opt/maxkb-app
+# Remove old modules and UI assets so deleted files cannot survive the update.
+RUN rm -rf apps ui/dist ui/public deploy
+COPY apps apps
+COPY ui/dist ui/dist
+COPY ui/public ui/public
+COPY deploy deploy
+COPY main.py main.py
+COPY release-manifest.json release-manifest.json
+RUN chmod -R u=rwX,go= apps ui/dist ui/public deploy && chmod 700 main.py && \
+    python deploy/verify-release.py --files-only --expected-revision "${BIA_REVISION}"

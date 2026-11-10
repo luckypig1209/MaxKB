@@ -95,6 +95,31 @@ ARM 构建机内存不足以在 QEMU 中执行前端编译时，可先在宿主�
 
 ## 启停
 
+业务代码位于镜像内的 `/opt/maxkb-app`，不在 `/opt/maxkb` 数据挂载中。
+不要把 `docker cp` 覆盖运行容器当作发布：容器重建会丢失这类修改。
+每次发布必须更新 `.env` 的 `BIA_IMAGE` 为包含新代码的固定提交标签。
+
+依赖与底层启动脚本完全不变时，可以复用已验证的 amd64 运行镜像离线构建：
+
+```bash
+# 在干净源码目录准备上下文；会重新编译管理端和聊天端并执行类型检查。
+python3 deploy/prepare-runtime-update.py \
+  --base-commit <旧镜像提交> --base-image bia:<旧镜像固定标签> \
+  --base-image-id sha256:<旧镜像完整ID> --version <新版本> \
+  --output /绝对路径/新构建上下文
+
+# 将上下文上传 Linux x86_64 构建机；工具自动核对基础镜像 ID 与架构。
+cd /绝对路径/新构建上下文
+python3 deploy/build-runtime-update.py
+
+# 升级并健康后，以及每次强制重建后，执行文件与运行行为校验。
+docker exec bia python /opt/maxkb-app/deploy/verify-release.py \
+  --expected-revision <完整新提交>
+```
+
+上下文携带 `release-manifest.json`，记录前后端文件 SHA256、源码提交和基础镜像。
+有 Python 依赖或底层启动脚本变更时，准备工具会拒绝复用运行镜像，应执行完整构建。
+
 ```bash
 cd /data/bia
 cp MaxKB/deploy/docker-compose.yml .
