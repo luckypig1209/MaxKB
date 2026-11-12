@@ -12,7 +12,7 @@
     </HxOverview>
 
     <div class="hx-panel">
-      <el-form class="case-filter" :inline="true" :model="filters">
+      <el-form class="case-filter" label-position="top" :model="filters">
         <el-form-item class="filter-item" :label="t('views.opportunity.cases.caseName')">
           <el-input v-model="filters.name" clearable :placeholder="t('views.opportunity.cases.name')" />
         </el-form-item>
@@ -24,7 +24,7 @@
             <el-option v-for="item in statusOptions" :key="item" :label="statusText(item)" :value="item" />
           </el-select>
         </el-form-item>
-        <el-form-item>
+        <el-form-item class="filter-actions">
           <el-button @click="loadCases">{{ t('views.opportunity.cases.search') }}</el-button>
           <el-button @click="resetFilters">{{ t('views.opportunity.cases.reset') }}</el-button>
         </el-form-item>
@@ -87,7 +87,7 @@
         <el-step :title="t('views.opportunity.cases.stepScale')" />
         <el-step :title="t('views.opportunity.cases.stepReview')" />
       </el-steps>
-      <el-form ref="registrationFormRef" :model="form" :rules="registrationRules" label-width="120px">
+      <el-form ref="registrationFormRef" class="case-form" :model="form" :rules="registrationRules" label-position="top">
         <section v-if="registrationStep === 0" class="registration-step">
           <el-form-item :label="t('views.opportunity.cases.documentLabel')" prop="document_id">
             <el-select
@@ -116,12 +116,12 @@
             <el-button link type="primary" @click="$router.push('/knowledge')">{{ t('views.opportunity.cases.openKnowledge') }}</el-button>
           </div>
           <el-row :gutter="16">
-            <el-col :span="12">
+            <el-col :xs="24" :sm="12">
               <el-form-item :label="t('views.opportunity.cases.documentVersion')">
                 <el-input v-model="form.document_version" />
               </el-form-item>
             </el-col>
-            <el-col :span="12">
+            <el-col :xs="24" :sm="12">
               <el-form-item :label="t('views.opportunity.cases.allowDownload')">
                 <el-switch v-model="form.allow_download" />
               </el-form-item>
@@ -131,10 +131,10 @@
 
         <section v-else-if="registrationStep === 1" class="registration-step">
           <el-row :gutter="16">
-            <el-col :span="12"><el-form-item :label="t('views.opportunity.cases.code')" prop="code"><el-input v-model="form.code" /></el-form-item></el-col>
-            <el-col :span="12"><el-form-item :label="t('views.opportunity.cases.name')" prop="name"><el-input v-model="form.name" /></el-form-item></el-col>
-            <el-col :span="12"><el-form-item :label="t('views.opportunity.cases.industry')"><el-input v-model="form.industry" /></el-form-item></el-col>
-            <el-col :span="12"><el-form-item :label="t('views.opportunity.cases.customerType')"><el-input v-model="form.customer_type" /></el-form-item></el-col>
+            <el-col :xs="24" :sm="12"><el-form-item :label="t('views.opportunity.cases.code')" prop="code"><el-input v-model="form.code" /></el-form-item></el-col>
+            <el-col :xs="24" :sm="12"><el-form-item :label="t('views.opportunity.cases.name')" prop="name"><el-input v-model="form.name" /></el-form-item></el-col>
+            <el-col :xs="24" :sm="12"><el-form-item :label="t('views.opportunity.cases.industry')"><el-input v-model="form.industry" /></el-form-item></el-col>
+            <el-col :xs="24" :sm="12"><el-form-item :label="t('views.opportunity.cases.customerType')"><el-input v-model="form.customer_type" /></el-form-item></el-col>
           </el-row>
           <el-form-item :label="t('views.opportunity.cases.scenario')"><el-input v-model="form.scenario" type="textarea" :rows="3" /></el-form-item>
           <el-form-item :label="t('views.opportunity.cases.painPoints')"><el-input v-model="painPointText" type="textarea" :rows="3" :placeholder="t('views.opportunity.cases.linePlaceholder')" /></el-form-item>
@@ -147,10 +147,10 @@
             </el-select>
           </el-form-item>
           <el-row :gutter="16">
-            <el-col :span="12"><el-form-item :label="t('views.opportunity.cases.primaryProduct')"><el-select v-model="form.primary_product_code" clearable style="width: 100%"><el-option v-for="code in form.product_codes" :key="code" :label="products.find((item) => item.code === code)?.name || code" :value="code" /></el-select></el-form-item></el-col>
-            <el-col :span="12"><el-form-item :label="t('views.opportunity.cases.ownerDepartment')"><el-select v-model="form.owner_department_id" clearable style="width: 100%"><el-option v-for="item in departments" :key="item.id" :label="item.name" :value="item.id" /></el-select></el-form-item></el-col>
-            <el-col :span="12"><el-form-item :label="t('views.opportunity.cases.sensitivity')"><el-select v-model="form.sensitivity_level" style="width: 100%"><el-option label="PUBLIC" value="PUBLIC" /><el-option label="INTERNAL" value="INTERNAL" /><el-option label="SENSITIVE" value="SENSITIVE" /></el-select></el-form-item></el-col>
-            <el-col :span="12"><el-form-item :label="t('views.opportunity.cases.accessScope')"><el-select v-model="form.access_scope" style="width: 100%"><el-option label="WORKSPACE" value="WORKSPACE" /><el-option label="DEPARTMENT" value="DEPARTMENT" /><el-option label="PRIVATE" value="PRIVATE" /></el-select></el-form-item></el-col>
+            <el-col :xs="24" :sm="12"><el-form-item :label="t('views.opportunity.cases.primaryProduct')"><el-select v-model="form.primary_product_code" clearable style="width: 100%"><el-option v-for="code in form.product_codes" :key="code" :label="products.find((item) => item.code === code)?.name || code" :value="code" /></el-select></el-form-item></el-col>
+            <el-col :xs="24" :sm="12"><el-form-item :label="t('views.opportunity.cases.ownerDepartment')"><el-select v-model="form.owner_department_id" clearable style="width: 100%"><el-option v-for="item in departments" :key="item.id" :label="item.name" :value="item.id" /></el-select></el-form-item></el-col>
+            <el-col :xs="24" :sm="12"><el-form-item :label="t('views.opportunity.cases.sensitivity')"><el-select v-model="form.sensitivity_level" style="width: 100%"><el-option v-for="value in ['PUBLIC', 'INTERNAL', 'SENSITIVE']" :key="value" :label="t(`views.opportunity.cases.sensitivityValues.${value}`)" :value="value" /></el-select></el-form-item></el-col>
+            <el-col :xs="24" :sm="12"><el-form-item :label="t('views.opportunity.cases.accessScope')"><el-select v-model="form.access_scope" style="width: 100%"><el-option v-for="value in ['WORKSPACE', 'DEPARTMENT', 'PRIVATE']" :key="value" :label="t(`views.opportunity.cases.accessScopeValues.${value}`)" :value="value" /></el-select></el-form-item></el-col>
           </el-row>
         </section>
 
@@ -183,26 +183,28 @@
         </section>
       </el-form>
       <template #footer>
-        <el-button @click="registrationVisible = false">{{ t('views.opportunity.cases.cancel') }}</el-button>
-        <el-button v-if="registrationStep > 0" @click="registrationStep -= 1">{{ t('views.opportunity.cases.previous') }}</el-button>
-        <el-button v-if="registrationStep < 4" type="primary" @click="nextRegistrationStep">{{ t('views.opportunity.cases.next') }}</el-button>
-        <el-button v-else type="primary" :loading="saving" @click="submitRegistration">{{ t('views.opportunity.cases.saveDraft') }}</el-button>
+        <div class="case-dialog-actions">
+          <el-button @click="registrationVisible = false">{{ t('views.opportunity.cases.cancel') }}</el-button>
+          <el-button v-if="registrationStep > 0" :disabled="advancing || saving" @click="registrationStep -= 1">{{ t('views.opportunity.cases.previous') }}</el-button>
+          <el-button v-if="registrationStep < 4" type="primary" :loading="advancing" :disabled="registrationStep === 0 && !form.document_id" @click="nextRegistrationStep">{{ t('views.opportunity.cases.next') }}</el-button>
+          <el-button v-else type="primary" :loading="saving" @click="submitRegistration">{{ t('views.opportunity.cases.saveDraft') }}</el-button>
+        </div>
       </template>
     </el-drawer>
 
-      <el-dialog v-model="editorVisible" :title="editingId ? t('views.opportunity.cases.editTitle') : t('views.opportunity.cases.registerTitle')" width="760px">
-      <el-form ref="caseFormRef" :model="form" :rules="rules" label-width="110px">
+    <el-dialog v-model="editorVisible" class="opportunity-case-dialog" :title="editingId ? t('views.opportunity.cases.editTitle') : t('views.opportunity.cases.registerTitle')" width="min(760px, 92vw)">
+      <el-form ref="caseFormRef" class="case-form" :model="form" :rules="rules" label-position="top">
         <el-row :gutter="16">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item :label="t('views.opportunity.cases.code')" prop="code"><el-input v-model="form.code" /></el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item :label="t('views.opportunity.cases.name')" prop="name"><el-input v-model="form.name" /></el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item :label="t('views.opportunity.cases.industry')"><el-input v-model="form.industry" /></el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item :label="t('views.opportunity.cases.customerType')"><el-input v-model="form.customer_type" /></el-form-item>
           </el-col>
         </el-row>
@@ -230,14 +232,14 @@
         </el-form-item>
         <el-form-item :label="t('views.opportunity.cases.applicabilityBoundary')"><el-input v-model="form.applicability_boundary" type="textarea" :rows="2" /></el-form-item>
         <el-row :gutter="16">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item :label="t('views.opportunity.cases.products')" prop="product_codes">
               <el-select v-model="form.product_codes" multiple style="width: 100%">
                 <el-option v-for="item in products" :key="item.code" :label="item.name" :value="item.code" />
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item :label="t('views.opportunity.cases.primaryProduct')">
               <el-select v-model="form.primary_product_code" clearable style="width: 100%">
                 <el-option
@@ -249,21 +251,21 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item :label="t('views.opportunity.cases.ownerDepartment')">
               <el-select v-model="form.owner_department_id" clearable style="width: 100%">
                 <el-option v-for="item in departments" :key="item.id" :label="item.name" :value="item.id" />
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item :label="t('views.opportunity.cases.sensitivity')">
               <el-select v-model="form.sensitivity_level" style="width: 100%">
                 <el-option v-for="value in ['PUBLIC', 'INTERNAL', 'SENSITIVE']" :key="value" :label="t(`views.opportunity.cases.sensitivityValues.${value}`)" :value="value" />
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="12">
             <el-form-item :label="t('views.opportunity.cases.accessScope')">
               <el-select v-model="form.access_scope" style="width: 100%">
                 <el-option v-for="value in ['WORKSPACE', 'DEPARTMENT', 'PRIVATE']" :key="value" :label="t(`views.opportunity.cases.accessScopeValues.${value}`)" :value="value" />
@@ -273,32 +275,34 @@
         </el-row>
       </el-form>
       <template #footer>
-        <el-button @click="editorVisible = false">{{ t('views.opportunity.cases.cancel') }}</el-button>
-        <el-button type="primary" :loading="saving" @click="saveCase">{{ t('views.opportunity.cases.saveDraft') }}</el-button>
+        <div class="case-dialog-actions">
+          <el-button @click="editorVisible = false">{{ t('views.opportunity.cases.cancel') }}</el-button>
+          <el-button type="primary" :loading="saving" @click="saveCase">{{ t('views.opportunity.cases.saveDraft') }}</el-button>
+        </div>
       </template>
     </el-dialog>
 
-    <el-dialog v-model="detailVisible" :title="t('views.opportunity.cases.detailTitle')" width="720px">
-      <el-descriptions v-if="activeCase" :column="2" border>
+    <el-dialog v-model="detailVisible" class="opportunity-case-dialog" :title="t('views.opportunity.cases.detailTitle')" width="min(720px, 92vw)">
+      <el-descriptions v-if="activeCase" :column="1" border>
         <el-descriptions-item :label="t('views.opportunity.cases.code')">{{ activeCase.code }}</el-descriptions-item>
         <el-descriptions-item :label="t('views.opportunity.cases.statusLabel')">{{ statusText(activeCase.status) }}</el-descriptions-item>
         <el-descriptions-item :label="t('views.opportunity.cases.industry')">{{ activeCase.industry || t('views.opportunity.cases.emptyValue') }}</el-descriptions-item>
         <el-descriptions-item :label="t('views.opportunity.cases.customerType')">{{ activeCase.customer_type || t('views.opportunity.cases.emptyValue') }}</el-descriptions-item>
-        <el-descriptions-item :label="t('views.opportunity.cases.products')" :span="2">
+        <el-descriptions-item :label="t('views.opportunity.cases.products')">
           {{ activeCase.products.map((item) => item.name).join(t('views.opportunity.cases.listSeparator')) || t('views.opportunity.cases.emptyValue') }}
         </el-descriptions-item>
-        <el-descriptions-item :label="t('views.opportunity.cases.scenario')" :span="2">{{ activeCase.scenario || t('views.opportunity.cases.emptyValue') }}</el-descriptions-item>
-        <el-descriptions-item :label="t('views.opportunity.cases.painPoints')" :span="2">{{ activeCase.pain_points.join(t('views.opportunity.cases.listSeparator')) || t('views.opportunity.cases.emptyValue') }}</el-descriptions-item>
-        <el-descriptions-item :label="t('views.opportunity.cases.outcomes')" :span="2">{{ activeCase.outcomes.join(t('views.opportunity.cases.listSeparator')) || t('views.opportunity.cases.emptyValue') }}</el-descriptions-item>
-        <el-descriptions-item :label="t('views.opportunity.cases.applicabilityBoundary')" :span="2">{{ activeCase.applicability_boundary || t('views.opportunity.cases.emptyValue') }}</el-descriptions-item>
+        <el-descriptions-item :label="t('views.opportunity.cases.scenario')">{{ activeCase.scenario || t('views.opportunity.cases.emptyValue') }}</el-descriptions-item>
+        <el-descriptions-item :label="t('views.opportunity.cases.painPoints')">{{ activeCase.pain_points.join(t('views.opportunity.cases.listSeparator')) || t('views.opportunity.cases.emptyValue') }}</el-descriptions-item>
+        <el-descriptions-item :label="t('views.opportunity.cases.outcomes')">{{ activeCase.outcomes.join(t('views.opportunity.cases.listSeparator')) || t('views.opportunity.cases.emptyValue') }}</el-descriptions-item>
+        <el-descriptions-item :label="t('views.opportunity.cases.applicabilityBoundary')">{{ activeCase.applicability_boundary || t('views.opportunity.cases.emptyValue') }}</el-descriptions-item>
         <el-descriptions-item :label="t('views.opportunity.cases.materials')">{{ activeCase.documents.length }}</el-descriptions-item>
         <el-descriptions-item :label="t('views.opportunity.cases.accessScope')">{{ activeCase.access_scope }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
 
-    <el-dialog v-model="bindingVisible" :title="t('views.opportunity.cases.documentBinding')" width="520px">
+    <el-dialog v-model="bindingVisible" class="opportunity-case-dialog" :title="t('views.opportunity.cases.documentBinding')" width="min(520px, 92vw)">
       <el-alert type="info" :closable="false" :title="t('views.opportunity.cases.documentHint')" class="mb-16" />
-      <el-form label-width="110px">
+      <el-form class="case-form" label-position="top">
         <el-form-item :label="t('views.opportunity.cases.documentLabel')">
           <el-select v-model="bindingForm.document_id" filterable style="width: 100%" :placeholder="t('views.opportunity.cases.documentPlaceholder')">
             <el-option v-for="item in bindingDocuments" :key="item.id" :label="item.name" :value="item.id">
@@ -311,8 +315,10 @@
         <el-form-item :label="t('views.opportunity.cases.allowDownload')"><el-switch v-model="bindingForm.allow_download" /></el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="bindingVisible = false">{{ t('views.opportunity.cases.cancel') }}</el-button>
-        <el-button type="primary" :loading="saving" @click="bindDocument">{{ t('views.opportunity.cases.confirm') }}</el-button>
+        <div class="case-dialog-actions">
+          <el-button @click="bindingVisible = false">{{ t('views.opportunity.cases.cancel') }}</el-button>
+          <el-button type="primary" :loading="saving" @click="bindDocument">{{ t('views.opportunity.cases.confirm') }}</el-button>
+        </div>
       </template>
     </el-dialog>
   </div>
@@ -342,6 +348,7 @@ const statusOptions: CaseStatus[] = [
 const { t } = useI18n()
 const loading = ref(false)
 const saving = ref(false)
+const advancing = ref(false)
 const cases = ref<CaseProfile[]>([])
 const overviewMetrics = computed(() => [
   { label: t('views.opportunity.cases.currentFilter'), value: cases.value.length },
@@ -440,6 +447,10 @@ const buildProjectScale = () => Object.fromEntries(
     .filter((row) => row.metric.trim())
     .map((row) => [row.metric.trim(), row.unit.trim() ? { value: row.value.trim(), unit: row.unit.trim() } : row.value.trim()]),
 )
+const hasIncompleteScaleRow = () => projectScaleRows.value.some((row) =>
+  [row.metric, row.value, row.unit].some((value) => value.trim()) &&
+  (!row.metric.trim() || !row.value.trim()),
+)
 const selectedDocumentName = computed(() => availableDocuments.value.find((item) => item.id === form.document_id)?.name || form.document_id || t('views.opportunity.cases.emptyValue'))
 const selectedProductNames = computed(() => (form.product_codes || []).map((code: string) => products.value.find((item) => item.code === code)?.name || code).join(t('views.opportunity.cases.listSeparator')))
 const scaleSummary = computed(() => Object.entries(buildProjectScale()).map(([key, value]) => `${key}: ${typeof value === 'object' ? `${(value as any).value}${(value as any).unit}` : value}`).join(t('views.opportunity.cases.summarySeparator')))
@@ -488,6 +499,7 @@ const openDetail = (row: CaseProfile) => {
 const buildPayload = () => {
   const payload = {
     ...form,
+    owner_department_id: form.owner_department_id || null,
     pain_points: lines(painPointText.value),
     implementation_conditions: lines(conditionText.value),
     outcomes: lines(outcomeText.value),
@@ -498,6 +510,10 @@ const buildPayload = () => {
 }
 const saveCase = async () => {
   if (!(await caseFormRef.value?.validate().catch(() => false))) return
+  if (hasIncompleteScaleRow()) {
+    ElMessage.warning(t('views.opportunity.cases.invalidScale'))
+    return
+  }
   const payload = buildPayload()
   if (!payload) return
   const request = editingId.value
@@ -510,13 +526,19 @@ const saveCase = async () => {
   })
 }
 const nextRegistrationStep = async () => {
-  const valid = await registrationFormRef.value?.validate().catch(() => false)
-  if (!valid) return
-  if (registrationStep.value === 3 && projectScaleRows.value.some((row) => !row.metric.trim() || !row.value.trim())) {
-    ElMessage.warning(t('views.opportunity.cases.invalidScale'))
-    return
+  if (advancing.value || registrationStep.value >= 4) return
+  advancing.value = true
+  try {
+    const valid = await registrationFormRef.value?.validate().catch(() => false)
+    if (!valid) return
+    if (registrationStep.value === 3 && hasIncompleteScaleRow()) {
+      ElMessage.warning(t('views.opportunity.cases.invalidScale'))
+      return
+    }
+    registrationStep.value += 1
+  } finally {
+    advancing.value = false
   }
-  registrationStep.value += 1
 }
 const submitRegistration = async () => {
   const valid = await registrationFormRef.value?.validate().catch(() => false)
@@ -583,11 +605,54 @@ onMounted(() => {
   color: var(--muted);
 }
 .case-filter .filter-item {
-  width: 250px;
+  width: 240px;
+  max-width: 100%;
+  margin: 0;
+}
+.case-filter {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.case-filter .filter-actions {
+  margin: 0;
 }
 .case-filter .el-input,
 .case-filter .el-select {
-  width: 190px;
+  width: 100%;
+}
+.case-form :deep(.el-form-item__content) {
+  min-width: 0;
+}
+.case-form {
+  box-sizing: border-box;
+  padding: 0 8px;
+}
+.case-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.case-dialog-actions .el-button {
+  margin-left: 0;
+}
+/* Dialog roots are teleported; keep these global selectors specific to this page. */
+:global(.el-dialog.opportunity-case-dialog) {
+  display: flex;
+  flex-direction: column;
+  max-height: 92vh;
+  margin-top: 4vh;
+  margin-bottom: 4vh;
+}
+:global(.opportunity-case-dialog .el-dialog__body) {
+  min-height: 0;
+  overflow: auto;
+}
+:global(.opportunity-case-dialog .el-dialog__header),
+:global(.opportunity-case-dialog .el-dialog__footer) {
+  flex-shrink: 0;
 }
 .registration-hint {
   color: var(--muted);
@@ -603,14 +668,14 @@ onMounted(() => {
   float: right;
 }
 .document-actions {
-  margin: -4px 0 16px 120px;
+  margin: -4px 0 16px;
 }
 .scale-editor {
   width: 100%;
 }
 .scale-row {
   display: grid;
-  grid-template-columns: minmax(120px, 1fr) minmax(120px, 1fr) minmax(100px, 0.75fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.75fr) auto;
   gap: 8px;
   align-items: center;
   margin-bottom: 8px;
@@ -629,10 +694,18 @@ onMounted(() => {
     width: 210px;
   }
   .scale-row {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .scale-row .el-button {
     justify-self: start;
+  }
+}
+@media (max-width: 640px) {
+  .case-filter .filter-item {
+    width: 100%;
+  }
+  .scale-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>
