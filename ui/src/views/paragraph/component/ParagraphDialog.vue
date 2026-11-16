@@ -145,6 +145,8 @@ const submitHandle = async () => {
           loading,
         )
         .then((res: any) => {
+          detail.value = { title: res.data.title, content: res.data.content }
+          cloneData.value = cloneDeep(detail.value)
           isEdit.value = false
           emit('refresh', res.data)
         })

@@ -268,6 +268,8 @@ After disabling, the long-term memory of the conversation users will be cleared,
   },
   hitTest: {
     title: 'Retrieval Testing',
+    matchScore: 'Match score: {score}',
+    matchScoreHelp: 'The match score for the current retrieval mode. Higher scores indicate stronger matches.',
     text: 'Test the hitting effect of the Knowledge based on the given query text.',
     emptyMessage1: 'Retrieval Testing results will show here',
     emptyMessage2: 'No matching sections found',

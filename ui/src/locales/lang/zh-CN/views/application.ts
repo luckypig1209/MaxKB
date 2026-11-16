@@ -252,6 +252,8 @@ export default {
   },
   hitTest: {
     title: '命中测试',
+    matchScore: '匹配度：{score}',
+    matchScoreHelp: '当前检索模式下的匹配得分，数值越高表示匹配越强。',
     text: '针对用户提问调试段落匹配情况，保障回答效果。',
     emptyMessage1: '命中段落显示在这里',
     emptyMessage2: '没有命中的分段',

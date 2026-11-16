@@ -55,11 +55,18 @@
                 :class="item.is_active ? '' : 'disabled'"
                 @click="editParagraph(item)"
               >
-                <template #icon>
-                  <el-avatar class="avatar-light" :size="22"> {{ index + 1 + '' }}</el-avatar>
-                </template>
-                <template #tag>
-                  <div class="primary">{{ item.similarity?.toFixed(3) }}</div>
+                <template #header>
+                  <div class="hit-result-header">
+                    <el-avatar class="avatar-light" :size="22">{{ index + 1 }}</el-avatar>
+                    <span class="hit-result-title" :title="item.title || '-'">{{ item.title || '-' }}</span>
+                    <el-tooltip :content="$t('views.application.hitTest.matchScoreHelp')" placement="top">
+                      <span
+                        class="hit-result-score primary"
+                        tabindex="0"
+                        :aria-label="$t('views.application.hitTest.matchScore', { score: item.similarity?.toFixed(3) ?? '-' })"
+                      >{{ $t('views.application.hitTest.matchScore', { score: item.similarity?.toFixed(3) ?? '-' }) }}</span>
+                    </el-tooltip>
+                  </div>
                 </template>
                 <template #footer>
                   <div class="footer-content flex-between">
@@ -359,6 +366,32 @@ function refresh(data: any) {
 onMounted(() => {})
 </script>
 <style lang="scss" scoped>
+.hit-result-header {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.hit-result-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.hit-result-score {
+  font-size: 12px;
+  white-space: nowrap;
+  border-radius: 4px;
+}
+.hit-result-score:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .hit-result-header { grid-template-columns: 22px minmax(0, 1fr); }
+  .hit-result-score { grid-column: 2; justify-self: start; }
+}
 .hit-test {
   .question-title {
     .avatar {

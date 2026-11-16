@@ -279,6 +279,8 @@ export default {
     requirement: 'Requirement summary',
     search: 'Search',
     clear: 'Clear filters',
+    queryFailed: 'Query failed. Adjust the filters or try again.',
+    emptyFiltered: 'No opportunities match the current filters',
     view: 'View details',
     empty: 'No opportunities yet. Complete an analysis and accept a candidate first.',
     detail: 'Opportunity details',

@@ -11,7 +11,7 @@
     </HxOverview>
 
     <div class="hx-panel">
-      <el-form class="record-filter" :inline="true" :model="filters" @submit.prevent>
+      <el-form class="record-filter" label-position="top" :model="filters" @submit.prevent="search">
         <el-form-item :label="$t('views.opportunity.records.product')">
           <el-input v-model="filters.product_code" clearable :placeholder="$t('views.opportunity.records.productPlaceholder')" />
         </el-form-item>
@@ -28,7 +28,7 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item :label="$t('views.opportunity.records.acceptedAt')">
+        <el-form-item class="record-filter__dates" :label="$t('views.opportunity.records.acceptedAt')">
           <el-date-picker
             v-model="filters.dateRange"
             type="daterange"
@@ -36,13 +36,23 @@
             :start-placeholder="$t('views.opportunity.records.startDate')"
             :end-placeholder="$t('views.opportunity.records.endDate')"
             range-separator="~"
+            @clear="filters.dateRange = []"
           />
         </el-form-item>
-        <el-form-item>
+        <el-form-item class="record-filter__actions">
           <el-button type="primary" @click="search">{{ $t('views.opportunity.records.search') }}</el-button>
           <el-button @click="resetFilters">{{ $t('views.opportunity.records.clear') }}</el-button>
         </el-form-item>
       </el-form>
+
+      <el-alert
+        v-if="queryFailed"
+        class="record-query-error"
+        type="error"
+        :closable="false"
+        show-icon
+        :title="$t('views.opportunity.records.queryFailed')"
+      />
 
       <el-table v-loading="loading" :data="records" row-key="id" class="record-table">
         <el-table-column :label="$t('views.opportunity.records.product')" min-width="220">
@@ -74,7 +84,7 @@
           </template>
         </el-table-column>
         <template #empty>
-          <el-empty :description="$t('views.opportunity.records.empty')" />
+          <el-empty :description="$t(`views.opportunity.records.${queryFailed ? 'queryFailed' : hasFilters ? 'emptyFiltered' : 'empty'}`)" />
         </template>
       </el-table>
       <div v-if="total > 0" class="record-pagination">
@@ -165,6 +175,7 @@ const router = useRouter()
 const { t } = useI18n()
 const statusOptions: OpportunityFollowUpStatus[] = ['PENDING', 'FOLLOWING', 'TRANSFERRED', 'CLOSED']
 const loading = ref(false)
+const queryFailed = ref(false)
 const saving = ref(false)
 const records = ref<OpportunityRecord[]>([])
 const total = ref(0)
@@ -178,8 +189,11 @@ const filters = reactive<{
   status: OpportunityFollowUpStatus | ''
   product_code: string
   department_code: string
-  dateRange: string[]
+  dateRange: string[] | null
 }>({ status: '', product_code: '', department_code: '', dateRange: [] })
+const hasFilters = computed(() => Boolean(
+  filters.status || filters.product_code || filters.department_code || filters.dateRange?.length,
+))
 
 const overviewMetrics = computed(() => [
   { label: t('views.opportunity.records.metricsTotal'), value: total.value },
@@ -211,17 +225,29 @@ const requestParams = () => {
   if (filters.status) params.status = filters.status
   if (filters.product_code) params.product_code = filters.product_code
   if (filters.department_code) params.department_code = filters.department_code
-  if (filters.dateRange[0]) params.start_time = toShanghaiDayStart(filters.dateRange[0])
-  if (filters.dateRange[1]) params.end_time = toShanghaiDayEnd(filters.dateRange[1])
+  if (filters.dateRange?.[0]) params.start_time = toShanghaiDayStart(filters.dateRange[0])
+  if (filters.dateRange?.[1]) params.end_time = toShanghaiDayEnd(filters.dateRange[1])
   return params
 }
 
-const loadRecords = () => {
+let queryVersion = 0
+const loadRecords = async () => {
+  const version = ++queryVersion
   loading.value = true
-  opportunityApi.listOpportunityRecords(requestParams(), loading).then((res) => {
+  queryFailed.value = false
+  try {
+    const res = await opportunityApi.listOpportunityRecords(requestParams())
+    if (version !== queryVersion) return
     records.value = res.data?.records || []
     total.value = res.data?.total || 0
-  })
+  } catch {
+    if (version !== queryVersion) return
+    queryFailed.value = true
+    records.value = []
+    total.value = 0
+  } finally {
+    if (version === queryVersion) loading.value = false
+  }
 }
 const search = () => {
   page.value = 1
@@ -283,7 +309,15 @@ loadRecords()
 </script>
 
 <style scoped>
-.record-filter { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.record-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 16px; }
+.record-filter :deep(.el-form-item) { flex: 1 1 200px; min-width: 0; margin-right: 0; }
+.record-filter :deep(.el-form-item__content) { min-width: 0; }
+.record-filter :deep(.el-input), .record-filter :deep(.el-select), .record-filter :deep(.el-date-editor) { width: 100%; min-width: 0; box-sizing: border-box; }
+.record-filter :deep(.record-filter__dates) { flex: 1.5 1 320px; }
+.record-filter :deep(.record-filter__actions) { flex: 0 0 auto; }
+.record-filter__actions :deep(.el-form-item__content) { gap: 8px; flex-wrap: wrap; }
+.record-filter__actions :deep(.el-button + .el-button) { margin-left: 0; }
+.record-query-error { margin-bottom: 16px; }
 .record-table { margin-top: 4px; }
 .product-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .muted { color: var(--muted); font-size: 12px; }
@@ -297,8 +331,7 @@ loadRecords()
 .snapshot-card p { flex-basis: 100%; margin: 0; color: var(--muted); }
 .detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 @media (max-width: 640px) {
-  .record-filter :deep(.el-form-item) { width: 100%; margin-right: 0; }
-  .record-filter :deep(.el-input), .record-filter :deep(.el-select), .record-filter :deep(.el-date-editor) { width: 100%; }
+  .record-filter :deep(.el-form-item) { flex-basis: 100%; width: 100%; }
   .record-pagination { justify-content: center; overflow-x: auto; }
 }
 </style>

@@ -279,6 +279,8 @@ export default {
     requirement: '需求摘要',
     search: '查询',
     clear: '清空筛选',
+    queryFailed: '查询失败，请调整筛选条件或重试。',
+    emptyFiltered: '当前筛选条件下暂无商机',
     view: '查看详情',
     empty: '暂无商机，请先完成分析并接受一个候选产品',
     detail: '商机详情',

@@ -18,7 +18,7 @@
       </template>
     </HxOverview>
     <div class="hx-workspace">
-      <aside>
+      <aside class="opportunity-sidebar">
         <section class="hx-panel">
           <h3 class="hx-panel__title">{{ $t('views.opportunity.create') }}</h3>
           <RequirementInput
@@ -28,10 +28,10 @@
             @submit="onCreate"
           />
         </section>
-        <section class="hx-panel">
+        <section class="hx-panel opportunity-history">
           <h3 class="hx-panel__title">{{ $t('views.opportunity.history') }}</h3>
           <div v-if="history.length === 0" class="hx-empty">{{ $t('views.opportunity.noHistory') }}</div>
-          <div v-else class="history-list">
+          <div v-else ref="historyListRef" class="history-list">
             <button
               v-for="item in history"
               :key="item.id"
@@ -49,7 +49,7 @@
           </div>
         </section>
       </aside>
-      <section class="hx-panel" v-loading="loading">
+      <section class="hx-panel opportunity-result" v-loading="loading">
         <div v-if="!analysis" class="hx-empty">{{ $t('views.opportunity.emptyResultHint') }}</div>
         <template v-else>
           <AnalysisProgress
@@ -123,7 +123,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { hasPermission } from '@/utils/permission'
 import { RoleConst } from '@/utils/permission/data'
@@ -153,6 +153,7 @@ const router = useRouter()
 const requirement = ref('')
 const creating = ref(false)
 const loading = ref(false)
+const historyListRef = ref<HTMLElement>()
 const analysis = ref<OpportunityAnalysis>()
 const history = ref<OpportunityAnalysis[]>([])
 const selectedCode = ref('')
@@ -344,6 +345,18 @@ const openEvidence = (items: EvidenceItem[]) => {
   evidenceVisible.value = true
 }
 
+watch([() => analysis.value?.id, () => history.value], async () => {
+  await nextTick()
+  const list = historyListRef.value
+  const active = list?.querySelector<HTMLElement>('.hx-rcard.is-on')
+  if (!list || !active) return
+  const bounds = list.getBoundingClientRect()
+  const selected = active.getBoundingClientRect()
+  // Keep the active record visible after route remounts without scrolling the main page.
+  if (selected.top < bounds.top) list.scrollTop -= bounds.top - selected.top
+  else if (selected.bottom > bounds.bottom) list.scrollTop += selected.bottom - bounds.bottom
+}, { flush: 'post' })
+
 watch(
   () => route.params.id,
   (id) => {
@@ -359,9 +372,51 @@ loadHistory()
 onUnmounted(() => poller.stop())
 </script>
 <style scoped>
+.opportunity-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.opportunity-sidebar > .hx-panel {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+.opportunity-sidebar > .opportunity-history {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex-shrink: 1;
+}
+.opportunity-history > .hx-panel__title {
+  flex-shrink: 0;
+}
 .history-list {
   display: grid;
+  align-content: start;
   gap: 10px;
+  min-height: 0;
+  max-height: min(42dvh, 360px);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  padding: 2px;
+}
+.opportunity-result {
+  align-self: start;
+}
+@media (min-width: 1200px) and (min-height: 720px) {
+  .opportunity-sidebar {
+    position: sticky;
+    top: calc(var(--app-header-height) + 16px);
+    max-height: calc(100dvh - 220px);
+  }
+  .opportunity-sidebar > .opportunity-history {
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+  .history-list {
+    max-height: none;
+  }
 }
 .history-time {
   font-size: 11px;

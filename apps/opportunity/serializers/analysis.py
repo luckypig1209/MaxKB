@@ -136,7 +136,8 @@ class AnalysisSerializer(serializers.Serializer):
     def list(self, query: dict, current_page=1, page_size=20):
         self.is_valid(raise_exception=True)
         filter_serializer = AnalysisQuerySerializer(data={
-            **query,
+            # Preserve scalar values when called with request.query_params (QueryDict).
+            **{key: query.get(key) for key in query},
             'current_page': query.get('current_page', current_page),
             'page_size': query.get('page_size', page_size),
         })

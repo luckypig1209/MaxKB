@@ -93,7 +93,8 @@ class OpportunityRecordSerializer(serializers.Serializer):
         queryset = self._base_queryset().order_by('-accepted_at', '-create_time')
         query = query or {}
         filter_serializer = OpportunityRecordQuerySerializer(data={
-            **query,
+            # QueryDict expansion yields lists; query.get() keeps each GET value scalar.
+            **{key: query.get(key) for key in query},
             'current_page': query.get('current_page', current_page),
             'page_size': query.get('page_size', page_size),
         })

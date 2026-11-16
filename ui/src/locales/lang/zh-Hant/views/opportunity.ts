@@ -279,6 +279,8 @@ export default {
     requirement: '需求摘要',
     search: '查詢',
     clear: '清空篩選',
+    queryFailed: '查詢失敗，請調整篩選條件或重試。',
+    emptyFiltered: '目前篩選條件下暫無商機',
     view: '查看詳情',
     empty: '暫無商機，請先完成分析並接受一個候選產品',
     detail: '商機詳情',

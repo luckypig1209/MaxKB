@@ -1,6 +1,7 @@
 <template>
   <el-form
     ref="paragraphFormRef"
+    class="paragraph-form"
     :model="form"
     label-position="top"
     require-asterisk-position="right"
@@ -16,7 +17,7 @@
         show-word-limit
       >
       </el-input>
-      <span class="lighter" v-else>{{ form.title || '-' }}</span>
+      <span class="paragraph-form__title" v-else>{{ form.title || '-' }}</span>
     </el-form-item>
     <el-form-item :label="$t('views.paragraph.form.content.label')" prop="content">
       <MdEditor
@@ -39,7 +40,7 @@
         ref="editorRef"
         editorId="preview-only"
         :modelValue="form.content"
-        class="maxkb-md"
+        class="maxkb-md paragraph-form__body"
       />
     </el-form-item>
   </el-form>
@@ -174,4 +175,34 @@ defineExpose({
   form
 })
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.paragraph-form {
+  :deep(.el-form-item__label) {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 24px;
+    margin-bottom: 10px;
+  }
+  :deep(.el-form-item:first-child) {
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--el-border-color-light);
+  }
+  &__title {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  &__body {
+    width: 100%;
+    min-width: 0;
+    :deep(.md-editor-preview) {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.7;
+    }
+  }
+}
+</style>
