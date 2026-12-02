@@ -1,7 +1,10 @@
 <template>
-  <div v-if="(!menu.meta || !menu.meta.hidden) && showMenu()" class="sidebar-item">
+  <div
+    v-if="(!menu.meta || !menu.meta.hidden) && showMenu() && (!menu.children?.length || visibleChildren.length)"
+    class="sidebar-item"
+  >
     <el-sub-menu
-      v-if="menu?.children && menu?.children.length > 0"
+      v-if="visibleChildren.length"
       :index="menu.path"
       popper-class="sidebar-container-popper"
     >
@@ -12,7 +15,7 @@
       </template>
       <sidebar-item
         v-hasPermission="child.meta?.permission"
-        v-for="(child, index) in menu?.children"
+        v-for="(child, index) in visibleChildren"
         :key="index"
         :menu="child"
         :activeMenu="activeMenu"
@@ -38,6 +41,7 @@
 import { computed } from 'vue'
 import { useRouter, useRoute, type RouteRecordRaw } from 'vue-router'
 import { isWorkFlow } from '@/utils/application'
+import { isDemoHiddenPage } from '@/router/demo-hidden-pages'
 const props = defineProps<{
   menu: RouteRecordRaw
   activeMenu: any
@@ -45,6 +49,9 @@ const props = defineProps<{
 
 const router = useRouter()
 const route = useRoute()
+const visibleChildren = computed(() =>
+  (props.menu.children ?? []).filter((child) => !isDemoHiddenPage(child.path)),
+)
 const {
   params: { id, type, from, folderId },
 } = route as any

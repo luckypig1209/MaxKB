@@ -7,7 +7,7 @@
       :lg="6"
       :xl="6"
       class="mb-16"
-      v-if="permissionPrecise.application.workspace.create()"
+      v-if="!isDemoHiddenPage('/application') && permissionPrecise.application.workspace.create()"
     >
       <el-dropdown
         trigger="hover"
@@ -232,7 +232,7 @@
       :lg="6"
       :xl="6"
       class="mb-16"
-      v-if="permissionPrecise.tool.workspace.create()"
+      v-if="!isDemoHiddenPage('/tool') && permissionPrecise.tool.workspace.create()"
     >
       <el-dropdown
         trigger="hover"
@@ -424,6 +424,7 @@ import { useRouter, useRoute } from 'vue-router'
 import useStore from '@/stores'
 import { t } from '@/locales'
 import permissionMap from '@/permission'
+import { isDemoHiddenPage } from '@/router/demo-hidden-pages'
 const { user, tool } = useStore()
 const router = useRouter()
 const props = defineProps({

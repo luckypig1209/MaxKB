@@ -11,6 +11,7 @@ import {
 } from 'vue-router'
 import useStore from '@/stores'
 import { routes } from '@/router/routes'
+import { isDemoHiddenPage } from '@/router/demo-hidden-pages'
 NProgress.configure({ showSpinner: false, speed: 500, minimum: 0.3 })
 const router = createRouter({
   history: createWebHistory(window.MaxKB?.prefix ? window.MaxKB?.prefix : import.meta.env.BASE_URL),
@@ -32,7 +33,8 @@ router.beforeEach(
       return
     }
 
-    if (to.name === '404') {
+    const demoHidden = isDemoHiddenPage(to.path) || to.matched.some(({ path }) => isDemoHiddenPage(path))
+    if (to.name === '404' && !demoHidden) {
       next()
       return
     }
@@ -53,6 +55,10 @@ router.beforeEach(
       if (!user.userInfo) {
         await user.profile()
       }
+    }
+    if (demoHidden) {
+      next({ name: 'home-index', replace: true })
+      return
     }
     set_next_route(to)
     // 判断是否有菜单权限
@@ -79,7 +85,7 @@ router.afterEach(() => {
   NProgress.done()
 })
 export const getChildRouteListByPathAndName = (path: any, name?: RouteRecordName | any) => {
-  return getChildRouteList(routes, path, name)
+  return getChildRouteList(routes, path, name).filter((item) => !isDemoHiddenPage(item.path))
 }
 
 export default router

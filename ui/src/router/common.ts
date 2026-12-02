@@ -7,6 +7,7 @@ import {
   type RouteRecordName,
 } from 'vue-router'
 import { hasPermission, set_next_route } from '@/utils/permission/index'
+import { isDemoHiddenPage } from '@/router/demo-hidden-pages'
 export const getChildRouteList: (
   routeList: Array<RouteRecordRaw>,
   path: string,
@@ -66,6 +67,7 @@ export const getPermissionRoute = (routes: Array<RouteRecordRaw>, to: RouteLocat
   const routeList = getSameRouteList(routes, routeName)
   const route = routeList.find((route: any) => {
     return (
+      !isDemoHiddenPage(route.path) &&
       (to.meta.group ? to.meta.group == route.meta.group : true) &&
       (route.meta.permission ? hasPermission(route.meta.permission as any, 'OR') : true)
     )
@@ -93,6 +95,7 @@ export const getPermissionRoute = (routes: Array<RouteRecordRaw>, to: RouteLocat
  
 const findAccessibleRoute = (routes: Array<RouteRecordRaw>): RouteRecordRaw | null => {
   for (const route of routes) {
+    if (isDemoHiddenPage(route.path)) continue
     const permission = route.meta?.permission
     if (permission && !hasPermission(permission as any, 'OR')) {
       continue

@@ -2,6 +2,7 @@
   <div class="flex align-center top-about">
     <el-tooltip
       v-if="
+        !isDemoHiddenPage('/trigger') &&
         hasPermission(
           [
             RoleConst.WORKSPACE_MANAGE.getWorkspaceRole,
@@ -32,6 +33,7 @@
 import { hasPermission } from '@/utils/permission'
 import { PermissionConst, RoleConst } from '@/utils/permission/data'
 import { useRoute, useRouter } from 'vue-router'
+import { isDemoHiddenPage } from '@/router/demo-hidden-pages'
 const route = useRoute()
 const router = useRouter()
 
